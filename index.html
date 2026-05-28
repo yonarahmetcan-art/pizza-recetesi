@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pizza Reçete">
+<meta name="theme-color" content="#0e0e0e">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>Pizza Reçete</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:      #0e0e0e;
+  --bg2:     #161616;
+  --bg3:     #1e1e1e;
+  --border:  #262626;
+  --border2: #333;
+  --accent:  #e8c97e;
+  --accent2: #b89a50;
+  --text:    #f0ede6;
+  --muted:   #888;
+  --muted2:  #4a4a4a;
+  --ok:      #6fcf97;
+  --warn:    #f2994a;
+  --danger:  #eb5757;
+  --info:    #56b6e9;
+  --r:       8px;
+  --rs:      5px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:15px;height:100%}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'DM Mono',monospace;
+  min-height:100vh;
+  padding: calc(var(--safe-top) + 16px) 16px calc(var(--safe-bot) + 24px);
+  max-width:520px;margin:0 auto;
+}
+
+/* HEADER */
+.app-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding-bottom:14px;
+  border-bottom:1px solid var(--border);
+  margin-bottom:20px;
+}
+.app-title{
+  font-family:'Syne',sans-serif;font-weight:800;
+  font-size:1.3rem;color:var(--accent);letter-spacing:-.02em;
+}
+.app-sub{font-size:.65rem;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
+
+/* TABS */
+.tabs{
+  display:flex;gap:6px;margin-bottom:20px;
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--r);padding:4px;
+}
+.tab-btn{
+  flex:1;padding:9px 0;border:none;border-radius:var(--rs);
+  background:transparent;color:var(--muted);
+  font-family:'DM Mono',monospace;font-size:.78rem;
+  cursor:pointer;transition:all .15s;
+}
+.tab-btn.active{
+  background:var(--accent);color:#0e0e0e;font-weight:500;
+}
+
+/* SECTION */
+.section{margin-bottom:16px}
+.sec-title{
+  font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted2);margin-bottom:8px;
+  display:flex;align-items:center;gap:8px;
+}
+.sec-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* INPUT ROW */
+.irow{
+  display:flex;align-items:center;
+  padding:9px 0;
+  border-bottom:1px solid var(--border);
+  gap:10px;
+}
+.irow:last-child{border-bottom:none}
+.ilabel{flex:1;font-size:.82rem;color:var(--muted);line-height:1.3}
+.ilabel small{display:block;font-size:.65rem;color:var(--muted2);margin-top:1px}
+.ifield{
+  display:flex;align-items:center;
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--rs);padding:0 10px;
+  transition:border-color .15s;
+  flex-shrink:0;
+}
+.ifield:focus-within{border-color:var(--accent)}
+.ifield input{
+  background:transparent;border:none;outline:none;
+  font-family:'DM Mono',monospace;font-size:.88rem;color:var(--text);
+  width:76px;height:38px;text-align:right;
+}
+.ifield input[type=text]{width:110px;text-align:left}
+.ifield input::placeholder{color:var(--muted2)}
+.iunit{font-size:.68rem;color:var(--muted2);margin-left:5px;white-space:nowrap}
+
+/* KATKI SECTION */
+.katki-list{display:flex;flex-direction:column;gap:6px}
+.katki-item{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--r);overflow:hidden;
+}
+.katki-head{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;cursor:pointer;
+}
+.katki-head input[type=checkbox]{
+  width:17px;height:17px;accent-color:var(--accent);
+  cursor:pointer;flex-shrink:0;
+}
+.katki-name-input{
+  flex:1;background:transparent;border:none;outline:none;
+  font-family:'DM Mono',monospace;font-size:.82rem;color:var(--text);
+}
+.katki-name-input::placeholder{color:var(--muted2)}
+.katki-name-input:disabled{color:var(--muted2)}
+.katki-amt{
+  display:flex;align-items:center;gap:0;
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--rs);padding:0 8px;
+  flex-shrink:0;
+}
+.katki-amt input{
+  background:transparent;border:none;outline:none;
+  font-family:'DM Mono',monospace;font-size:.82rem;color:var(--text);
+  width:62px;height:34px;text-align:right;
+}
+.katki-amt input:disabled{color:var(--muted2)}
+.katki-amt span{font-size:.65rem;color:var(--muted2);margin-left:4px}
+.katki-item.disabled .katki-head{opacity:.45}
+
+/* ADD KATKI BTN */
+.add-katki-btn{
+  width:100%;padding:10px;
+  background:transparent;border:1px dashed var(--border2);
+  border-radius:var(--r);color:var(--muted);
+  font-family:'DM Mono',monospace;font-size:.78rem;
+  cursor:pointer;transition:all .15s;margin-top:4px;
+}
+.add-katki-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* BEZE TARGET */
+.beze-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px}
+
+/* CALC BTN */
+.calc-btn{
+  width:100%;padding:14px;
+  background:var(--accent);color:#0e0e0e;
+  border:none;border-radius:var(--r);
+  font-family:'Syne',sans-serif;font-weight:800;
+  font-size:.9rem;letter-spacing:.04em;text-transform:uppercase;
+  cursor:pointer;transition:all .15s;margin-top:8px;
+}
+.calc-btn:active{transform:scale(.97);background:var(--accent2)}
+
+/* RESULTS */
+.panel{display:none}
+.panel.active{display:block}
+
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.stat{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--r);padding:12px 14px;
+}
+.stat.hi{border-color:var(--accent);background:rgba(232,201,126,.06)}
+.stat .s-lbl{font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.stat .s-val{font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;color:var(--text)}
+.stat.hi .s-val{color:var(--accent)}
+.stat .s-sub{font-size:.62rem;color:var(--muted2);margin-top:2px}
+
+/* HYD BAR */
+.hyd-wrap{margin-bottom:16px}
+.hyd-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.hyd-label{font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.hyd-pct{font-family:'Syne',sans-serif;font-weight:800;font-size:1rem}
+.hyd-bar-bg{height:5px;background:var(--bg3);border-radius:99px;overflow:hidden;border:1px solid var(--border)}
+.hyd-bar-fill{height:100%;border-radius:99px;transition:width .4s}
+.hyd-desc{font-size:.68rem;color:var(--muted);margin-top:5px}
+
+/* RECIPE TABLE */
+.rtable-wrap{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--r);overflow:hidden;margin-bottom:16px;
+}
+.rtable-head{
+  display:grid;grid-template-columns:1fr auto auto auto;
+  gap:8px;padding:8px 12px;
+  border-bottom:1px solid var(--border);
+  font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted2);
+}
+.rtable-head span:not(:first-child){text-align:right}
+.rtrow{
+  display:grid;grid-template-columns:1fr auto auto auto;
+  gap:8px;padding:9px 12px;
+  border-bottom:1px solid var(--border);align-items:center;
+}
+.rtrow:last-child{border-bottom:none}
+.rname{font-size:.78rem;color:var(--muted)}
+.ramt{font-family:'Syne',sans-serif;font-weight:700;font-size:.82rem;color:var(--text);text-align:right;white-space:nowrap}
+.rbp{font-size:.7rem;color:var(--muted2);text-align:right;white-space:nowrap}
+.rtag{text-align:right}
+.tag{display:inline-block;font-size:.58rem;padding:2px 6px;border-radius:99px;font-weight:500;white-space:nowrap}
+.tk{background:rgba(86,182,233,.12);color:var(--info)}
+.ts{background:rgba(86,182,233,.2);color:var(--info)}
+.tm{background:rgba(242,153,74,.12);color:var(--warn)}
+.tka{background:rgba(111,207,151,.12);color:var(--ok)}
+
+/* ALERTS */
+.alert{
+  padding:10px 12px;border-radius:var(--rs);
+  font-size:.75rem;line-height:1.6;margin-bottom:8px;
+  border-left:2px solid;
+}
+.a-ok{background:rgba(111,207,151,.07);color:var(--ok);border-color:var(--ok)}
+.a-warn{background:rgba(242,153,74,.07);color:var(--warn);border-color:var(--warn)}
+.a-danger{background:rgba(235,87,87,.07);color:var(--danger);border-color:var(--danger)}
+.a-info{background:rgba(86,182,233,.07);color:var(--info);border-color:var(--info)}
+
+/* BEZE CHIPS */
+.beze-wrap{margin-bottom:8px}
+.beze-title{font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted2);margin-bottom:8px}
+.beze-chips{display:flex;flex-wrap:wrap;gap:5px}
+.bchip{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--rs);padding:5px 10px;
+  font-size:.72rem;color:var(--muted);
+  display:flex;align-items:center;gap:5px;
+}
+.bchip .bno{font-family:'Syne',sans-serif;font-weight:800;font-size:.8rem;color:var(--accent)}
+.bchip.partial{border-color:var(--warn);color:var(--warn)}
+.bchip.partial .bno{color:var(--warn)}
+
+/* BACK BTN */
+.back-btn{
+  display:flex;align-items:center;gap:8px;
+  background:transparent;border:none;color:var(--muted);
+  font-family:'DM Mono',monospace;font-size:.78rem;
+  cursor:pointer;padding:0;margin-bottom:20px;
+}
+.back-btn:active{color:var(--accent)}
+
+/* INSTALL BANNER */
+.install-banner{
+  display:none;
+  background:rgba(232,201,126,.08);border:1px solid rgba(232,201,126,.2);
+  border-radius:var(--r);padding:12px 14px;margin-bottom:16px;
+  font-size:.75rem;color:var(--accent);line-height:1.6;
+}
+.install-banner button{
+  background:var(--accent);color:#0e0e0e;border:none;
+  border-radius:var(--rs);padding:6px 14px;
+  font-family:'DM Mono',monospace;font-size:.75rem;
+  cursor:pointer;margin-top:8px;display:block;font-weight:500;
+}
+
+/* UTILS */
+.mt8{margin-top:8px}
+.divider{height:1px;background:var(--border);margin:16px 0}
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div>
+    <div class="app-title">Pizza Reçete</div>
+    <div class="app-sub">Hamur Hesaplayıcı</div>
+  </div>
+</div>
+
+<div id="install-banner" class="install-banner">
+  Ana ekrana ekleyerek offline kullanabilirsin.<br>
+  <button onclick="installApp()">Ana Ekrana Ekle</button>
+</div>
+
+<!-- FORM PANEL -->
+<div id="panel-form" class="panel active">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="setTab('malzeme')">Malzemeler</button>
+    <button class="tab-btn" onclick="setTab('katki')">Katkılar</button>
+    <button class="tab-btn" onclick="setTab('beze')">Beze</button>
+  </div>
+
+  <!-- TAB: MALZEME -->
+  <div id="tab-malzeme">
+    <div class="section">
+      <div class="sec-title">Kuru</div>
+      <div class="irow">
+        <div class="ilabel">Un<small>baker's % baz</small></div>
+        <div class="ifield"><input type="number" id="i-un" value="4000" min="100" step="50" inputmode="decimal"><span class="iunit">g</span></div>
+      </div>
+      <div class="irow">
+        <div class="ilabel">Vital glüten</div>
+        <div class="ifield"><input type="number" id="i-gluten" value="200" min="0" step="10" inputmode="decimal"><span class="iunit">g</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-title">Sıvı</div>
+      <div class="irow">
+        <div class="ilabel">Buz<small>sıcaklık kontrolü</small></div>
+        <div class="ifield"><input type="number" id="i-buz" value="1150" min="0" step="50" inputmode="decimal"><span class="iunit">g</span></div>
+      </div>
+      <div class="irow">
+        <div class="ilabel">Su</div>
+        <div class="ifield"><input type="number" id="i-su" value="2250" min="0" step="50" inputmode="decimal"><span class="iunit">g</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-title">Maya</div>
+      <div class="irow">
+        <div class="ilabel">Ekşi maya</div>
+        <div class="ifield"><input type="number" id="i-eksimaya" value="500" min="0" step="10" inputmode="decimal"><span class="iunit">g</span></div>
+      </div>
+      <div class="irow">
+        <div class="ilabel">Yaş maya</div>
+        <div class="ifield"><input type="number" id="i-yasmaya" value="2" min="0" step="0.5" inputmode="decimal"><span class="iunit">g</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: KATKI -->
+  <div id="tab-katki" style="display:none">
+    <div class="section">
+      <div class="sec-title">Katkı maddeleri</div>
+      <div class="katki-list" id="katki-list"></div>
+      <button class="add-katki-btn" onclick="addKatki()">+ Yeni katkı ekle</button>
+    </div>
+  </div>
+
+  <!-- TAB: BEZE -->
+  <div id="tab-beze" style="display:none">
+    <div class="section">
+      <div class="sec-title">Beze ayarları</div>
+      <div class="beze-row">
+        <div>
+          <div style="font-size:.65rem;color:var(--muted);margin-bottom:6px">Beze ağırlığı</div>
+          <div class="ifield" style="width:100%"><input type="number" id="i-beze-gr" value="280" min="50" step="10" inputmode="decimal"><span class="iunit">g</span></div>
+        </div>
+        <div>
+          <div style="font-size:.65rem;color:var(--muted);margin-bottom:6px">Fire toleransı</div>
+          <div class="ifield" style="width:100%"><input type="number" id="i-fire" value="1" min="0" max="10" step="0.5" inputmode="decimal"><span class="iunit">%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button class="calc-btn" onclick="calculate()">Hesapla →</button>
+</div>
+
+<!-- RESULTS PANEL -->
+<div id="panel-result" class="panel">
+  <button class="back-btn" onclick="goBack()">← Reçeteye dön</button>
+  <div id="result-content"></div>
+</div>
+
+<script>
+// ── SERVICE WORKER ──────────────────────────────────────
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+
+// ── PWA INSTALL ─────────────────────────────────────────
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('install-banner').style.display = 'block';
+});
+function installApp(){
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => {
+      deferredPrompt = null;
+      document.getElementById('install-banner').style.display = 'none';
+    });
+  }
+}
+
+// ── TABS ────────────────────────────────────────────────
+function setTab(t){
+  ['malzeme','katki','beze'].forEach(k=>{
+    document.getElementById('tab-'+k).style.display = k===t ? 'block' : 'none';
+  });
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>{
+    b.classList.toggle('active', ['malzeme','katki','beze'][i]===t);
+  });
+}
+
+// ── KATKI ───────────────────────────────────────────────
+const DEFAULT_KATKILAR = [
+  { name:'Laktik asit', val:3, enabled:true },
+  { name:'Askorbik asit (E300)', val:0.25, enabled:true },
+];
+let katkilar = JSON.parse(localStorage.getItem('katkilar') || 'null') || DEFAULT_KATKILAR.map(k=>({...k}));
+
+function saveKatkilar(){
+  localStorage.setItem('katkilar', JSON.stringify(katkilar));
+}
+
+function renderKatkilar(){
+  const list = document.getElementById('katki-list');
+  list.innerHTML = '';
+  katkilar.forEach((k, i) => {
+    const div = document.createElement('div');
+    div.className = 'katki-item' + (k.enabled ? '' : ' disabled');
+    div.innerHTML = `
+      <div class="katki-head">
+        <input type="checkbox" ${k.enabled?'checked':''} onchange="toggleKatki(${i})">
+        <input type="text" class="katki-name-input" value="${k.name}" placeholder="Katkı adı"
+          ${k.enabled?'':'disabled'}
+          oninput="katkilar[${i}].name=this.value;saveKatkilar()">
+        <div class="katki-amt">
+          <input type="number" value="${k.val}" min="0" step="0.1" inputmode="decimal"
+            ${k.enabled?'':'disabled'}
+            oninput="katkilar[${i}].val=parseFloat(this.value)||0;saveKatkilar()">
+          <span>g</span>
+        </div>
+        <button onclick="removeKatki(${i})" style="background:none;border:none;color:var(--muted2);cursor:pointer;font-size:1rem;padding:0 0 0 6px;line-height:1">×</button>
+      </div>`;
+    list.appendChild(div);
+  });
+}
+
+function toggleKatki(i){
+  katkilar[i].enabled = !katkilar[i].enabled;
+  saveKatkilar();
+  renderKatkilar();
+}
+
+function addKatki(){
+  katkilar.push({ name:'', val:0, enabled:true });
+  saveKatkilar();
+  renderKatkilar();
+  setTab('katki');
+  setTimeout(()=>{
+    const inputs = document.querySelectorAll('.katki-name-input');
+    if(inputs.length) inputs[inputs.length-1].focus();
+  }, 50);
+}
+
+function removeKatki(i){
+  katkilar.splice(i,1);
+  saveKatkilar();
+  renderKatkilar();
+}
+
+// ── HELPERS ─────────────────────────────────────────────
+function v(id){ return parseFloat(document.getElementById(id).value) || 0; }
+
+function fmt(n){
+  if(n==null||isNaN(n)) return '—';
+  if(n>=1000) return (n/1000).toFixed(2).replace(/\.?0+$/,'') + ' kg';
+  if(n>=100)  return Math.round(n) + ' g';
+  if(n>=10)   return n.toFixed(1) + ' g';
+  if(n>=1)    return n.toFixed(2) + ' g';
+  return n.toFixed(3) + ' g';
+}
+
+function fmtBp(bp){
+  if(bp >= 10) return bp.toFixed(2).replace(/\.?0+$/,'') + '%';
+  if(bp >= 1)  return bp.toFixed(3).replace(/\.?0+$/,'') + '%';
+  return bp.toFixed(4).replace(/\.?0+$/,'') + '%';
+}
+
+function hydColor(h){
+  if(h<60) return 'var(--info)';
+  if(h<68) return 'var(--ok)';
+  if(h<75) return 'var(--accent)';
+  if(h<82) return 'var(--warn)';
+  return 'var(--danger)';
+}
+function hydDesc(h){
+  if(h<60) return 'Düşük — sert hamur, şekillendirmesi kolay';
+  if(h<65) return 'Napoli standardı — açılabilirlik ideal';
+  if(h<70) return 'Orta-yüksek — iyi alveol, dikkatli yoğurma';
+  if(h<78) return 'Yüksek — güçlü glüten şart, sadece elle aç';
+  return 'Çok yüksek — sadece deneyimli ellerde';
+}
+
+// ── CALCULATE ───────────────────────────────────────────
+function calculate(){
+  const un       = v('i-un');
+  const gluten   = v('i-gluten');
+  const buz      = v('i-buz');
+  const su       = v('i-su');
+  const eksimaya = v('i-eksimaya');
+  const yasmaya  = v('i-yasmaya');
+  const bezeGr   = v('i-beze-gr');
+  const firePct  = v('i-fire');
+
+  if(un<=0){ alert('Un miktarı gerekli.'); return; }
+  if(bezeGr<=0){ alert('Beze ağırlığı gerekli.'); return; }
+
+  const kuru = un + gluten;
+  const sivi = buz + su;
+  const hid  = (sivi / kuru) * 100;
+
+  const activeKatkilar = katkilar.filter(k => k.enabled && k.val > 0);
+  const katkilarToplam = activeKatkilar.reduce((a,k)=>a+k.val,0);
+
+  const hamurToplam = un + gluten + buz + su + eksimaya + yasmaya + katkilarToplam;
+  const fire        = hamurToplam * (firePct/100);
+  const kullanil    = hamurToplam - fire;
+  const tamBeze     = Math.floor(kullanil / bezeGr);
+  const kalan       = kullanil - tamBeze * bezeGr;
+
+  const hBarPct = Math.min(100, Math.max(0, (hid-50)/50*100));
+  const hc = hamurToplam > 20000
+    ? {cls:'a-danger', msg:'DİKKAT: Toplam ' + fmt(hamurToplam) + ' — HYM 430m kapasitesini (20 kg) aşıyor! İki parti yap.'}
+    : hamurToplam > 15000
+    ? {cls:'a-warn', msg:'Kapasite: ' + (hamurToplam/1000).toFixed(1) + ' kg — makinenin yüksek dolum noktasına yakın.'}
+    : {cls:'a-ok', msg:'Kapasite: ' + (hamurToplam/1000).toFixed(1) + ' kg — HYM 430m için ideal.'};
+
+  // Beze chips
+  let chips = '';
+  for(let i=1;i<=tamBeze;i++){
+    chips += `<div class="bchip"><span class="bno">${i}</span>${bezeGr}g</div>`;
+  }
+  if(kalan>=50) chips += `<div class="bchip partial"><span class="bno">+</span>${Math.round(kalan)}g</div>`;
+
+  // Recipe rows
+  const baseRows = [
+    {name:'Un', val:un, tag:'tk', tagLbl:'Kuru'},
+    {name:'Vital glüten', val:gluten, tag:'tk', tagLbl:'Kuru'},
+    {name:'Buz', val:buz, tag:'ts', tagLbl:'Sıvı'},
+    {name:'Su', val:su, tag:'ts', tagLbl:'Sıvı'},
+    {name:'Ekşi maya', val:eksimaya, tag:'tm', tagLbl:'Maya'},
+    {name:'Yaş maya', val:yasmaya, tag:'tm', tagLbl:'Maya'},
+  ];
+  const katkilarRows = activeKatkilar.map(k=>({
+    name: k.name || 'Katkı', val:k.val, tag:'tka', tagLbl:'Katkı'
+  }));
+  const allRows = [...baseRows, ...katkilarRows];
+
+  const rowsHtml = allRows.map(r=>`
+    <div class="rtrow">
+      <span class="rname">${r.name}</span>
+      <span class="ramt">${fmt(r.val)}</span>
+      <span class="rbp">${fmtBp((r.val/un)*100)}</span>
+      <span class="rtag"><span class="tag ${r.tag}">${r.tagLbl}</span></span>
+    </div>`).join('');
+
+  document.getElementById('result-content').innerHTML = `
+    <div class="stat-grid">
+      <div class="stat hi">
+        <div class="s-lbl">Hidrasyon</div>
+        <div class="s-val">${hid.toFixed(1)}%</div>
+        <div class="s-sub">sıvı ÷ kuru baz</div>
+      </div>
+      <div class="stat hi">
+        <div class="s-lbl">Beze sayısı</div>
+        <div class="s-val">${tamBeze}</div>
+        <div class="s-sub">${bezeGr} g / adet</div>
+      </div>
+      <div class="stat">
+        <div class="s-lbl">Toplam hamur</div>
+        <div class="s-val">${fmt(hamurToplam)}</div>
+        <div class="s-sub">tüm malzeme</div>
+      </div>
+      <div class="stat">
+        <div class="s-lbl">Kullanılabilir</div>
+        <div class="s-val">${fmt(kullanil)}</div>
+        <div class="s-sub">−${firePct}% fire</div>
+      </div>
+    </div>
+
+    <div class="hyd-wrap">
+      <div class="hyd-top">
+        <span class="hyd-label">Hidrasyon</span>
+        <span class="hyd-pct" style="color:${hydColor(hid)}">${hid.toFixed(1)}%</span>
+      </div>
+      <div class="hyd-bar-bg">
+        <div class="hyd-bar-fill" style="width:${hBarPct}%;background:${hydColor(hid)}"></div>
+      </div>
+      <div class="hyd-desc">${hydDesc(hid)}</div>
+    </div>
+
+    <div class="rtable-wrap">
+      <div class="rtable-head">
+        <span>Malzeme</span><span>Miktar</span><span>B%</span><span>Kat.</span>
+      </div>
+      ${rowsHtml}
+    </div>
+
+    <div class="alert ${hc.cls}">${hc.msg}</div>
+    ${kalan>=50 ? `<div class="alert a-info">Artık hamur: ${Math.round(kalan)} g — ayrı kaba al veya fire say.</div>` : ''}
+
+    <div class="beze-wrap mt8">
+      <div class="beze-title">${tamBeze} beze${kalan>=50?' + artık':''}</div>
+      <div class="beze-chips">${chips}</div>
+    </div>
+  `;
+
+  document.getElementById('panel-form').classList.remove('active');
+  document.getElementById('panel-result').classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function goBack(){
+  document.getElementById('panel-result').classList.remove('active');
+  document.getElementById('panel-form').classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ── PERSIST FORM ────────────────────────────────────────
+function saveForm(){
+  const data = {
+    un: v('i-un'), gluten: v('i-gluten'),
+    buz: v('i-buz'), su: v('i-su'),
+    eksimaya: v('i-eksimaya'), yasmaya: v('i-yasmaya'),
+    bezeGr: v('i-beze-gr'), fire: v('i-fire')
+  };
+  localStorage.setItem('pizza-form', JSON.stringify(data));
+}
+
+function loadForm(){
+  try {
+    const d = JSON.parse(localStorage.getItem('pizza-form'));
+    if(!d) return;
+    document.getElementById('i-un').value      = d.un      ?? 4000;
+    document.getElementById('i-gluten').value  = d.gluten  ?? 200;
+    document.getElementById('i-buz').value     = d.buz     ?? 1150;
+    document.getElementById('i-su').value      = d.su      ?? 2250;
+    document.getElementById('i-eksimaya').value= d.eksimaya?? 500;
+    document.getElementById('i-yasmaya').value = d.yasmaya ?? 2;
+    document.getElementById('i-beze-gr').value = d.bezeGr  ?? 280;
+    document.getElementById('i-fire').value    = d.fire    ?? 1;
+  } catch(e){}
+}
+
+document.querySelectorAll('input[type=number]').forEach(inp=>{
+  inp.addEventListener('change', saveForm);
+});
+
+// ── INIT ────────────────────────────────────────────────
+loadForm();
+renderKatkilar();
+</script>
+</body>
+</html>
